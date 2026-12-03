@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I-2 탐색과 추론 | 고등학교 인공지능 기초 인터랙티브 학습</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="badge-high">고등학교 인공지능 기초</span>
+        <h1>I-2. 탐색과 추론</h1>
+      </div>
+      <nav class="main-nav" aria-label="단원 섹션">
+        <button class="nav-btn active" data-tab="intro">단원 열기</button>
+        <button class="nav-btn" data-tab="blind">2-1 맹목적 탐색</button>
+        <button class="nav-btn" data-tab="informed">2-1 정보 이용 탐색</button>
+        <button class="nav-btn" data-tab="reasoning">2-2 지식 표현과 추론</button>
+        <button class="nav-btn" data-tab="summary">정리 및 선택 활동</button>
+      </nav>
+      <div class="progress-pill" id="overall-progress">학습 진도 1 / 5</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. 단원 열기 ==================== -->
+    <section id="tab-intro" class="tab-panel active">
+      <div class="hero-card">
+        <div class="hero-tag">씨마스 「인공지능 기초」 pp. 28~49 기반 인터랙티브 학습</div>
+        <h2>2. 탐색과 추론</h2>
+        <p class="hero-question">
+          <strong>핵심 질문:</strong> “인공지능으로 문제를 해결할 때 <em>탐색</em>과 <em>추론</em>을 어떻게 활용할까?”
+        </p>
+        <p class="hero-desc">
+          예전에는 두꺼운 종이 지도책에서 출발지와 목적지를 일일이 눈으로 찾았지만, 오늘날 내비게이션과 자율주행 자동차는 수많은 도로 경우의 수 중 최적의 경로를 빠르게 <strong>탐색</strong>하고, 교통 규칙과 상황을 바탕으로 행동을 <strong>추론</strong>합니다.
+        </p>
+        <div class="hero-actions">
+          <button class="btn primary" onclick="switchTab('blind')">2-1 탐색 시작하기 →</button>
+          <button class="btn secondary" onclick="switchTab('reasoning')">2-2 추론 바로가기</button>
+          <button class="btn secondary" onclick="switchTab('summary'); startMotionGraphic();">🎬 핵심 요약 모션그래픽</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🗺️ 단원 학습 로드맵</h3>
+          <ul class="roadmap-list">
+            <li>
+              <span class="step-num">2-1</span>
+              <div>
+                <strong>탐색을 활용한 문제 해결 (pp. 29~41)</strong>
+                <p>탐색 트리, N-Queen, 맹목적 탐색(DFS·BFS), 정보 이용 탐색(언덕 등반, 최상 우선, A*), 미니맥스 알고리즘</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2-2</span>
+              <div>
+                <strong>지식의 표현과 추론 (pp. 42~47)</strong>
+                <p>의미망, 명제 논리와 진리표, 연역 추론(긍정·삼단 논법), 술어 논리, 규칙 기반 학습(테니스 데이터셋)</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">정리</span>
+              <div>
+                <strong>단원 정리 및 선택 활동 (pp. 48~49)</strong>
+                <p>보충(트리 탐색 순서), 심화(술어 논리 변환), 핵심 개념 퀴즈 및 자기 점검</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>🎯 나의 학습 목표 체크</h3>
+          <p class="muted">이 단원을 마치면 아래 4가지를 할 수 있습니다. 학습을 진행하며 체크해 보세요.</p>
+          <div class="checklist" id="goal-checklist">
+            <label><input type="checkbox" /> 맹목적 탐색(DFS, BFS)과 정보 이용 탐색의 차이를 설명할 수 있다.</label>
+            <label><input type="checkbox" /> 평가 함수와 휴리스틱을 이용해 A* 등 정보 이용 탐색을 수행할 수 있다.</label>
+            <label><input type="checkbox" /> 의미망, 명제 논리, 술어 논리로 지식을 구조화해 표현할 수 있다.</label>
+            <label><input type="checkbox" /> 규칙과 사실을 활용해 새로운 지식을 연역적으로 추론할 수 있다.</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 2-1 맹목적 탐색 ==================== -->
+    <section id="tab-blind" class="tab-panel">
+      <div class="section-header">
+        <h2>2-1. 탐색 트리와 맹목적 탐색</h2>
+        <p class="muted">상태 공간의 구조를 이해하고, 정보 없이 규칙만으로 해답을 찾는 DFS·BFS를 직접 실행해 봅니다.</p>
+      </div>
+
+      <!-- N-Queen Interactive -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>👑 1. 탐색 트리 체험: N-Queen 문제 (p. 30)</h3>
+            <p class="muted">서로 공격(같은 행, 열, 대각선)하지 않도록 체스판에 퀸을 배치해 보세요.</p>
+          </div>
+          <div class="controls-inline">
+            <select id="nqueen-size" aria-label="체스판 크기">
+              <option value="4" selected>4-Queen (교과서 예시)</option>
+              <option value="5">5-Queen (스스로 해결하기)</option>
+            </select>
+            <button class="btn secondary" id="nqueen-solve">자동 해답 보기</button>
+            <button class="btn ghost" id="nqueen-reset">초기화</button>
+          </div>
+        </div>
+        <div class="nqueen-layout">
+          <div id="nqueen-board" class="nqueen-board"></div>
+          <div class="nqueen-info">
+            <div class="stat-box">
+              <span>배치된 퀸</span>
+              <strong id="nqueen-count">0 / 4</strong>
+            </div>
+            <div class="stat-box">
+              <span>충돌 상태</span>
+              <strong id="nqueen-status" class="ok">안전함</strong>
+            </div>
+            <div class="info-callout">
+              <strong>탐색 트리란?</strong><br />
+              지하철 노선도처럼 순환(cycle)이 있는 <em>그래프</em>와 달리, <strong>트리</strong>는 방향성이 있고 순환 구조가 없어 경우의 수를 단계별로 탐색하기 좋습니다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DFS vs BFS Simulator -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>🔍 2. 맹목적 탐색 시뮬레이터: DFS vs BFS (pp. 32~35)</h3>
+            <p class="muted">상태 공간 정보 없이 순서대로 탐색하는 깊이 우선 탐색(DFS)과 너비 우선 탐색(BFS)을 비교합니다.</p>
+          </div>
+          <div class="controls-inline">
+            <select id="blind-preset" aria-label="탐색 문제 선택">
+              <option value="tree">교과서 기본 트리 (A~K, pp.32·34)</option>
+              <option value="river">강 건너기 문제 (농부·늑대·양·양배추, pp.33·35)</option>
+              <option value="water">물통 문제 (5L·3L로 4L 만들기, p.34)</option>
+            </select>
+            <select id="blind-algo" aria-label="알고리즘 선택">
+              <option value="dfs">깊이 우선 탐색 (DFS - Stack)</option>
+              <option value="bfs">너비 우선 탐색 (BFS - Queue)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sim-toolbar">
+          <div class="controls-inline">
+            <label for="blind-goal" id="blind-goal-label">목표 노드:</label>
+            <select id="blind-goal"></select>
+          </div>
+          <div class="controls-inline">
+            <button class="btn primary" id="blind-step">다음 단계 ▶</button>
+            <button class="btn secondary" id="blind-play">자동 재생</button>
+            <button class="btn ghost" id="blind-reset">처음으로</button>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <div class="svg-stage">
+            <svg id="blind-svg" viewBox="0 0 640 360" width="100%" height="360"></svg>
+          </div>
+          <div class="sim-sidebar">
+            <div class="panel-box">
+              <h4>현재 상태</h4>
+              <p id="blind-explain" class="explain-text">‘다음 단계’ 또는 ‘자동 재생’을 눌러 탐색을 시작하세요.</p>
+            </div>
+            <div class="panel-box">
+              <h4 id="blind-frontier-title">대기 목록 (Stack / Queue)</h4>
+              <div id="blind-frontier" class="token-list"></div>
+            </div>
+            <div class="panel-box">
+              <h4>방문 순서 (탐색 경로)</h4>
+              <div id="blind-visited" class="token-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 2-1 정보 이용 탐색 ==================== -->
+    <section id="tab-informed" class="tab-panel">
+      <div class="section-header">
+        <h2>2-1. 정보 이용 탐색과 게임 트리</h2>
+        <p class="muted">휴리스틱(평가 함수)을 활용해 목표에 더 효율적으로 다가가는 탐색 알고리즘을 체험합니다.</p>
+      </div>
+
+      <!-- Hill Climbing: 8-Puzzle -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>⛰️ 1. 언덕 등반 탐색(HCS): 8개의 숫자 조각 문제 (pp. 36~37)</h3>
+            <p class="muted">평가 함수 <code>f(n) = 목표 위치와 일치하는 조각의 수</code>가 커지는 방향으로만 이동합니다.</p>
+          </div>
+          <div class="controls-inline">
+            <button class="btn secondary" id="puzzle-hc-step">언덕 등반 1단계 실행</button>
+            <button class="btn ghost" id="puzzle-local-opt">지역 최적해 함정 예시</button>
+            <button class="btn ghost" id="puzzle-reset">교과서 초기 상태</button>
+          </div>
+        </div>
+        <div class="puzzle-layout">
+          <div>
+            <div class="puzzle-label">현재 상태 (빈칸 옆 타일 클릭 가능)</div>
+            <div id="puzzle-board" class="puzzle-board"></div>
+          </div>
+          <div class="puzzle-arrow">→</div>
+          <div>
+            <div class="puzzle-label">목표 상태</div>
+            <div id="puzzle-goal" class="puzzle-board goal"></div>
+          </div>
+          <div class="puzzle-stats">
+            <div class="stat-box">
+              <span>현재 평가 함숫값 f(n)</span>
+              <strong id="puzzle-score">4 / 8</strong>
+            </div>
+            <p id="puzzle-msg" class="explain-text">
+              교과서 [그림 I-14] 초기 상태입니다. 빈칸 주변 타일을 클릭하거나 ‘언덕 등반 1단계 실행’을 눌러 보세요.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Best First vs A* (Busan -> Seoul) -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>🛣️ 2. 최상 우선 탐색 vs A* 알고리즘: 부산 → 서울 경로 찾기 (pp. 38~40)</h3>
+            <p class="muted"><code>Open 리스트</code>와 <code>Close 리스트</code>를 추적하며 두 알고리즘이 왜 다른 경로를 선택하는지 비교해 보세요.</p>
+          </div>
+          <div class="controls-inline">
+            <select id="route-algo" aria-label="경로 알고리즘 선택">
+              <option value="best">최상 우선 탐색: f(n) = h(n)</option>
+              <option value="astar">A* 알고리즘: f(n) = g(n) + h(n)</option>
+            </select>
+            <button class="btn primary" id="route-step">다음 단계 ▶</button>
+            <button class="btn ghost" id="route-reset">초기화</button>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <div class="svg-stage">
+            <svg id="route-svg" viewBox="0 0 640 380" width="100%" height="380"></svg>
+          </div>
+          <div class="sim-sidebar">
+            <div class="panel-box">
+              <h4>단계별 설명</h4>
+              <p id="route-explain" class="explain-text">출발지 ‘부산’에서 시작합니다. ‘다음 단계’를 눌러 탐색을 진행하세요.</p>
+            </div>
+            <div class="panel-box">
+              <h4>Open 리스트 (탐색 후보)</h4>
+              <div id="route-open" class="list-table"></div>
+            </div>
+            <div class="panel-box">
+              <h4>Close 리스트 (확정 경로)</h4>
+              <div id="route-close" class="token-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minimax Tic-Tac-Toe -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>🎮 3. 게임 트리와 미니맥스(Minimax) 알고리즘: 틱택토 (pp. 41, 48)</h3>
+            <p class="muted">AI(X, MAX)는 점수를 최대화하고 플레이어(O, MIN)는 AI의 점수를 최소화한다고 가정해 최적의 수를 찾습니다.</p>
+          </div>
+          <div class="controls-inline">
+            <label class="toggle-label"><input type="checkbox" id="ttt-show-scores" checked /> AI 평가 점수 표시</label>
+            <button class="btn ghost" id="ttt-reset">새 게임</button>
+          </div>
+        </div>
+        <div class="ttt-layout">
+          <div id="ttt-board" class="ttt-board"></div>
+          <div class="ttt-info">
+            <div class="stat-box">
+              <span>게임 상태</span>
+              <strong id="ttt-status">당신(O)의 차례입니다</strong>
+            </div>
+            <div class="info-callout">
+              <strong>미니맥스 점수 의미:</strong><br />
+              <span class="badge-pos">+1</span> AI 승리 가능 ·
+              <span class="badge-zero">0</span> 최선 시 무승부 ·
+              <span class="badge-neg">-1</span> 플레이어 승리 가능
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 2-2 지식의 표현과 추론 ==================== -->
+    <section id="tab-reasoning" class="tab-panel">
+      <div class="section-header">
+        <h2>2-2. 지식의 표현과 추론</h2>
+        <p class="muted">인간의 지식을 컴퓨터가 이해할 수 있는 의미망과 논리 규칙으로 표현하고 새로운 사실을 추론합니다.</p>
+      </div>
+
+      <!-- Semantic Network -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>🕸️ 1. 의미망(Semantic Network)과 지식 표현 (p. 42)</h3>
+            <p class="muted">노드와 화살표(링크)를 클릭해 교과서의 세종대왕 의미망과 코드 표현을 연결해 보세요.</p>
+          </div>
+        </div>
+        <div class="sim-grid">
+          <div class="svg-stage">
+            <svg id="semantic-svg" viewBox="0 0 640 280" width="100%" height="280"></svg>
+          </div>
+          <div class="sim-sidebar">
+            <div class="panel-box">
+              <h4>선택된 관계의 의미망 코딩</h4>
+              <pre id="semantic-code" class="code-box">노드나 링크를 클릭하면 해당하는 논리 표현이 강조됩니다.
+
+cowork(세종대왕, 집현전)
+is_a(집현전, 학술연구기관)
+has(세종대왕, 백성사랑)
+make(집현전, 훈민정음)
+is_a(훈민정음, 한글)</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Propositional Logic Truth Table & Inference -->
+      <div class="card">
+        <h3>⚖️ 2. 명제 논리 진리표 및 추론 실험실 (pp. 43~44)</h3>
+        <div class="grid-2">
+          <div>
+            <p class="muted">명제 <code>p</code>와 <code>q</code>의 참/거짓을 바꿔 복합 명제의 결과를 실시간 확인해 보세요.</p>
+            <div class="logic-toggles">
+              <label class="switch-card">
+                <span><strong>p:</strong> 신호등이 초록색이다.</span>
+                <select id="prop-p">
+                  <option value="1" selected>참 (T)</option>
+                  <option value="0">거짓 (F)</option>
+                </select>
+              </label>
+              <label class="switch-card">
+                <span><strong>q:</strong> 자동차가 전진한다.</span>
+                <select id="prop-q">
+                  <option value="1" selected>참 (T)</option>
+                  <option value="0">거짓 (F)</option>
+                </select>
+              </label>
+            </div>
+            <table class="data-table" id="truth-table">
+              <thead>
+                <tr><th>기호</th><th>의미</th><th>결과</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div>
+            <h4>🕵️ 스스로 해결하기: 거짓말쟁이 찾기 퍼즐 (p. 44)</h4>
+            <p class="muted">4명 중 <strong>단 1명</strong>만 거짓말을 하고 있습니다. 누구의 말이 거짓일까요?</p>
+            <div class="puzzle-quotes">
+              <div class="quote-item"><strong>진철:</strong> “유미는 거짓말쟁이야.”</div>
+              <div class="quote-item"><strong>유미:</strong> “승우는 거짓말쟁이야.”</div>
+              <div class="quote-item"><strong>승우:</strong> “유미는 거짓말을 하고 있어.”</div>
+              <div class="quote-item"><strong>서연:</strong> “난 거짓말을 하지 않았어.”</div>
+            </div>
+            <div class="controls-inline" style="margin-top: 10px;">
+              <button class="btn secondary liar-btn" data-person="진철">진철</button>
+              <button class="btn secondary liar-btn" data-person="유미">유미</button>
+              <button class="btn secondary liar-btn" data-person="승우">승우</button>
+              <button class="btn secondary liar-btn" data-person="서연">서연</button>
+            </div>
+            <p id="liar-feedback" class="feedback-msg"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tennis Dataset Rule-Based Inference -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>🎾 3. 규칙 기반 추론: 테니스 경기 유무 데이터셋 (pp. 46~47)</h3>
+            <p class="muted">교과서 [표 I-6]의 14일 데이터에서 도출된 논리 규칙으로 오늘 테니스 경기를 할 수 있는지 추론해 봅니다.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h4>도출된 논리 규칙 시뮬레이터</h4>
+            <div class="rule-formula">
+              <code>테니스 경기 = (날씨=흐림) ∨ ((날씨=맑음) ∧ (습도=보통)) ∨ ((날씨=비) ∧ (바람=약함))</code>
+            </div>
+            <div class="tennis-inputs">
+              <label>날씨
+                <select id="t-weather">
+                  <option value="맑음">맑음</option>
+                  <option value="흐림">흐림</option>
+                  <option value="비">비</option>
+                </select>
+              </label>
+              <label>기온
+                <select id="t-temp">
+                  <option value="높음">높음</option>
+                  <option value="적당">적당</option>
+                  <option value="낮음">낮음</option>
+                </select>
+              </label>
+              <label>습도
+                <select id="t-humidity">
+                  <option value="높음">높음</option>
+                  <option value="보통">보통</option>
+                </select>
+              </label>
+              <label>바람
+                <select id="t-wind">
+                  <option value="약함">약함</option>
+                  <option value="강함">강함</option>
+                </select>
+              </label>
+            </div>
+            <div id="tennis-result" class="tennis-result"></div>
+          </div>
+
+          <div>
+            <h4>[표 I-6] 학습 데이터셋 (14일)</h4>
+            <div class="table-scroll">
+              <table class="data-table compact" id="tennis-table">
+                <thead>
+                  <tr><th>Day</th><th>날씨</th><th>기온</th><th>습도</th><th>바람</th><th>경기</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 단원 정리 및 선택 활동 ==================== -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="section-header">
+        <h2>단원 정리 및 선택 활동 (pp. 48~49)</h2>
+        <p class="muted">핵심 요약 모션그래픽으로 전체 흐름을 복습하고, 보충·심화 선택 활동과 단원 확인 퀴즈를 풀어보세요.</p>
+      </div>
+
+      <!-- 핵심 요약 모션그래픽 -->
+      <div class="card mg-card">
+        <div class="card-header-row">
+          <div>
+            <h3>🎬 핵심 요약 모션그래픽: 한눈에 보는 「탐색과 추론」</h3>
+            <p class="muted">5개의 애니메이션 장면으로 단원의 핵심 원리를 빠르게 정리합니다.</p>
+          </div>
+          <div class="controls-inline">
+            <button class="btn primary" id="mg-play-btn">▶ 재생</button>
+            <button class="btn ghost" id="mg-prev-btn">◀ 이전</button>
+            <button class="btn ghost" id="mg-next-btn">다음 ▶</button>
+          </div>
+        </div>
+
+        <div class="mg-stage">
+          <div class="mg-progress-track">
+            <div class="mg-progress-fill" id="mg-progress-fill"></div>
+          </div>
+          <svg id="mg-svg" viewBox="0 0 800 320" width="100%" height="320" aria-label="핵심 요약 모션그래픽"></svg>
+          <div class="mg-caption-bar">
+            <span class="mg-scene-badge" id="mg-scene-badge">SCENE 1 / 5</span>
+            <p id="mg-caption-text">로딩 중...</p>
+          </div>
+        </div>
+
+        <div class="mg-scene-pills" id="mg-scene-pills">
+          <button class="mg-pill active" data-scene="0">1. 탐색과 추론</button>
+          <button class="mg-pill" data-scene="1">2. 맹목적 탐색 (DFS·BFS)</button>
+          <button class="mg-pill" data-scene="2">3. 정보 이용 탐색 (A*)</button>
+          <button class="mg-pill" data-scene="3">4. 지식 표현·논리</button>
+          <button class="mg-pill" data-scene="4">5. 규칙 기반 추론</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- 보충 활동 -->
+        <div class="card">
+          <h3>📘 선택 활동 [보충]: 탐색 순서 맞히기 (p. 49)</h3>
+          <p class="muted">목표 상태가 <strong>E</strong>일 때(알파벳순 분기), 각 탐색의 방문 순서를 순서대로 클릭해 보세요.</p>
+          <div class="controls-inline" style="margin-bottom: 10px;">
+            <select id="supp-mode">
+              <option value="bfs">너비 우선 탐색 (BFS)</option>
+              <option value="dfs">깊이 우선 탐색 (DFS)</option>
+            </select>
+            <button class="btn ghost" id="supp-reset">다시 입력</button>
+          </div>
+          <svg id="supp-svg" viewBox="0 0 420 220" width="100%" height="200" class="mini-svg"></svg>
+          <div class="panel-box">
+            <strong>입력한 순서:</strong> <span id="supp-answer">-</span>
+          </div>
+          <p id="supp-feedback" class="feedback-msg"></p>
+        </div>
+
+        <!-- 심화 활동 -->
+        <div class="card">
+          <h3>📗 선택 활동 [심화]: 술어 논리 변환 (p. 49)</h3>
+          <p class="muted">자연어 문장에 알맞은 술어 논리 표현을 선택해 연결해 보세요.</p>
+          <div class="adv-list">
+            <div class="adv-item">
+              <p><strong>1. 모든 사자는 포유류이다.</strong></p>
+              <select class="adv-select" data-ans="∀x {lion(x) → mammal(x)}">
+                <option value="">-- 선택 --</option>
+                <option value="∃x {lion(x) ∧ live_in_grassland(x)}">∃x {lion(x) ∧ live_in_grassland(x)}</option>
+                <option value="∀x {lion(x) → mammal(x)}">∀x {lion(x) → mammal(x)}</option>
+                <option value="lion(Simba)">lion(Simba)</option>
+              </select>
+            </div>
+            <div class="adv-item">
+              <p><strong>2. 심바는 사자이다.</strong></p>
+              <select class="adv-select" data-ans="lion(Simba)">
+                <option value="">-- 선택 --</option>
+                <option value="∀x {lion(x) → mammal(x)}">∀x {lion(x) → mammal(x)}</option>
+                <option value="lion(Simba)">lion(Simba)</option>
+                <option value="∃x {lion(x) ∧ live_in_grassland(x)}">∃x {lion(x) ∧ live_in_grassland(x)}</option>
+              </select>
+            </div>
+            <div class="adv-item">
+              <p><strong>3. 어떤 사자는 초원에 산다.</strong></p>
+              <select class="adv-select" data-ans="∃x {lion(x) ∧ live_in_grassland(x)}">
+                <option value="">-- 선택 --</option>
+                <option value="lion(Simba)">lion(Simba)</option>
+                <option value="∃x {lion(x) ∧ live_in_grassland(x)}">∃x {lion(x) ∧ live_in_grassland(x)}</option>
+                <option value="∀x {lion(x) → mammal(x)}">∀x {lion(x) → mammal(x)}</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn primary" id="adv-check" style="margin-top: 12px;">정답 확인</button>
+          <p id="adv-feedback" class="feedback-msg"></p>
+        </div>
+      </div>
+
+      <!-- 48~49쪽 단원정리 자동 채점 퀴즈 -->
+      <div class="card" id="unit-quiz-card">
+        <div class="card-header-row">
+          <div>
+            <h3>📝 48~49쪽 단원정리 평가 퀴즈 (자동 채점 · 구글 드라이브 제출)</h3>
+            <p class="muted">학번과 이름을 입력하고 8문항을 푼 뒤 <strong>제출하기</strong>를 누르면 자동 채점과 동시에 구글 드라이브 <code>work12</code> 폴더에 결과 시트가 생성됩니다.</p>
+          </div>
+          <div class="controls-inline">
+            <span class="quiz-progress-badge" id="quiz-answered-count">풀이 0 / 8</span>
+            <button class="btn primary" id="quiz-grade">제출하기 (자동 채점)</button>
+            <button class="btn ghost" id="quiz-reset">다시 풀기</button>
+          </div>
+        </div>
+
+        <div class="quiz-student-bar">
+          <div class="student-fields-group">
+            <label class="student-input-wrap">
+              <span>학번 <em class="req">*</em></span>
+              <input type="text" id="quiz-student-id" placeholder="예: 10205" maxlength="20" required />
+            </label>
+            <label class="student-input-wrap">
+              <span>이름 <em class="req">*</em></span>
+              <input type="text" id="quiz-student-name" placeholder="예: 김인공" maxlength="20" required />
+            </label>
+          </div>
+          <span class="muted">객관식 · 단답형(트리 순서) · OX 문항</span>
+        </div>
+        <p id="quiz-submit-status" class="feedback-msg" hidden></p>
+
+        <div id="quiz-report" class="quiz-report" hidden></div>
+        <div id="quiz-container" class="quiz-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>고등학교 「인공지능 기초」 (씨마스, 2022 개정 교육과정) I-2. 탐색과 추론 단원 인터랙티브 웹 학습 자료</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
